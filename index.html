@@ -555,7 +555,7 @@ const api={
    return{order_no:no,total:sub+fee}}
   const{data,error}=await sb.rpc('place_order',{p_items:o.items,p_name:o.name,p_phone:o.phone,p_zone:o.zone,p_address:o.address,p_time:o.time,p_note:o.note,p_payment:o.pay});
   if(error)throw error;
-  try{await sb.functions.invoke('notify-order',{body:{order_id:data.id}})}catch(e){}
+  try{await sb.functions.invoke('clever-endpoint',{body:{order_id:data.id}})}catch(e){}
   return data},
  async orders(){
   if(!LIVE){const u=ls.get('libas-demo-user',{});return ls.get('libas-demo-orders',[]).filter(o=>o.user_email===u.email)}
