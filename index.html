@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Libas — Geyim mağazası</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm evening boutique, unhurried and tactile
+   IDEA: a clothes line strung across a street at dusk — the shop window itself
+   PICTURE: 3D garments on wooden hangers swaying on a rope; drag them into a wire basket
+   COLOUR and TYPE: night plum-brown ground, warm cream, wine accent, blush basket; Cormorant + Jost
+   LAYOUT: nav, centred title, full-width rope stage, basket bar, quiet info band, footer */
+:root{color-scheme:dark;--night:#1d1618;--cream:#f4ece2;--wine:#8f1f31;--blush:#f5e6e1;--ink:#241a1c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--night);color:var(--cream);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+.serif{font-family:"Cormorant Garamond",Georgia,serif}
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;overflow:hidden;
+ background:radial-gradient(90% 60% at 72% 8%,#6a4842 0,transparent 62%),radial-gradient(60% 50% at 10% 30%,#4a2f35 0,transparent 70%),linear-gradient(180deg,#2b1f23 0,#47322f 52%,#1f1719 100%)}
+.floor{position:absolute;left:-20%;right:-20%;bottom:0;height:42%;background:repeating-linear-gradient(90deg,transparent 0 118px,rgba(255,230,200,.05) 118px 120px),linear-gradient(#3a2a29,#171112);transform:perspective(500px) rotateX(58deg);transform-origin:bottom}
+.bokeh{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,196,130,.55),rgba(255,196,130,0) 68%);filter:blur(4px);animation:float 12s ease-in-out infinite alternate}
+@keyframes float{to{transform:translate(18px,-14px) scale(1.12)}}
+.nav{position:relative;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:16px max(4vw,16px)}
+.nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:14px}
+.nav a{color:var(--cream);text-decoration:none;opacity:.85}.nav a:hover{opacity:1}
+.logo{text-align:center;line-height:1}.logo b{font:italic 500 32px "Cormorant Garamond",serif;display:block}.logo small{font-size:13px;opacity:.7}
+.icons{display:flex;justify-content:flex-end;gap:6px}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--cream);display:grid;place-items:center;position:relative}
+.ib:hover,.ib:focus-visible{background:rgba(255,255,255,.1);outline:none}
+.ib i{position:absolute;top:4px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--wine);font:600 11px/18px Jost;font-style:normal;padding:0 4px}
+.head{position:relative;z-index:2;text-align:center;padding:6px 16px 0}
+.head small{font-size:13px;opacity:.75}
+.head h1{font:500 clamp(38px,6.4vw,66px)/1.05 "Cormorant Garamond",serif;margin:4px 0 6px;text-wrap:balance}
+.head h1 em{font-style:italic}
+.head p{margin:0;opacity:.8;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.chip{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(244,236,226,.35);background:transparent;color:var(--cream);font-size:14px}
+.chip.on{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.chip:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
+#stage{position:relative;z-index:2;height:430px;margin-top:6px;perspective:1100px;perspective-origin:50% 20%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage:active{cursor:grabbing}
+#rig{position:absolute;left:0;top:0;height:100%;transform-style:preserve-3d;will-change:transform}
+#rope{position:absolute;left:0;top:0;height:100%;overflow:visible}
+.r1{fill:none;stroke:#cdb79a;stroke-width:4;stroke-linecap:round}
+.r2{fill:none;stroke:#8e7658;stroke-width:4;stroke-dasharray:3 4}
+.item{position:absolute;transform-origin:63% 3%;transform-style:preserve-3d;outline:none;will-change:transform}
+.sh{transform:translateX(var(--sx,0px))}
+.cast{position:absolute;left:12%;right:12%;bottom:-26px;height:22px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent);transform:translateZ(-40px) translateX(var(--cx,0px)) scaleX(var(--cs,1));filter:blur(3px)}
+.inner{transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.item:hover .inner,.item:focus-visible .inner{transform:translateZ(70px) translateY(6px)}
+.hanger{display:block;width:100%;height:auto;position:relative;z-index:2}
+.g{position:relative;transform-style:preserve-3d;margin-top:-9%;aspect-ratio:120/166}
+.ly svg image{image-rendering:auto}
+.ly{position:absolute;inset:0;transform:translateZ(calc(var(--z)*1px))}
+.ly.f{filter:drop-shadow(0 20px 16px rgba(0,0,0,.45))}
+.ly svg{display:block;width:100%;height:100%}
+.tag{position:absolute;top:13%;left:66%;background:#fbf7f1;color:var(--ink);font:500 13px/1 Jost;padding:5px 7px;border-radius:3px;transform:rotate(9deg) translateZ(8px);box-shadow:0 4px 8px rgba(0,0,0,.3);white-space:nowrap;z-index:3}
+.tag::before{content:"";position:absolute;left:-9px;top:-7px;width:12px;height:12px;border-left:1px solid #e9dfd2;border-top:1px solid #e9dfd2;transform:rotate(30deg)}
+.item.lifted .g{opacity:.22}
+.under{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(4vw,16px);font-size:13px;opacity:.85}
+.arrows{display:flex;gap:6px}
+.arrows button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(244,236,226,.35);background:rgba(0,0,0,.15);color:var(--cream);font-size:18px}
+.bar{position:relative;z-index:3;width:min(580px,calc(100% - 32px));margin:14px auto 28px;display:grid;grid-template-columns:1.25fr 1fr;gap:12px;padding:12px;border-radius:22px;background:var(--blush);color:var(--ink);box-shadow:0 30px 60px -18px rgba(0,0,0,.7)}
+#basket{position:relative;border-radius:16px;display:grid;place-items:center;padding:6px 4px;transition:transform .25s,background .25s}
+#basket svg{width:100%;max-width:200px;height:auto}
+#basket span{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.85);border-radius:999px;padding:2px 10px;font-size:13px;white-space:nowrap}
+.bar.armed #basket{outline:2px dashed var(--wine);outline-offset:-4px}
+#basket.over{transform:scale(1.07);background:#efd0cc}
+#basket.bump{animation:bump .5s}
+@keyframes bump{30%{transform:scale(1.12) rotate(-3deg)}60%{transform:scale(.97) rotate(2deg)}}
+.picks{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex}
+.picks svg{width:28px;height:38px;margin-left:-8px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.sum{background:var(--ink);color:var(--cream);border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.sum small{font-size:13px;opacity:.7}
+#total{font:600 28px/1 Jost;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cartbtn{min-height:44px;border:0;border-radius:10px;background:var(--wine);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:15px}
+.cartbtn:focus-visible,.add:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
+.info{background:var(--cream);color:var(--ink);padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.info .row{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.info h3{font:600 24px/1.1 "Cormorant Garamond",serif;margin:0 0 4px}
+.info p{margin:0;font-size:15px;opacity:.8}
+.info .note{max-width:1100px;margin:22px auto 0;font-size:13px;opacity:.6}
+footer{padding:22px max(5vw,16px);display:flex;justify-content:space-between;align-items:center;font-size:13px;opacity:.75}
+footer b{font:italic 500 24px "Cormorant Garamond",serif}
+.ghost{position:fixed;left:0;top:0;width:92px;pointer-events:none;z-index:40;filter:drop-shadow(0 22px 18px rgba(0,0,0,.5));transition:opacity .35s}
+.ghost svg{display:block;width:100%}
+.ghost.gone{opacity:0}
+.modal,.drawer-bg{position:fixed;inset:0;z-index:20;background:rgba(14,9,10,.72);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s}
+.modal{display:grid;place-items:center;padding:16px}
+.modal.open,.drawer-bg.open{opacity:1;pointer-events:auto}
+.sheet{position:relative;background:#f8f0ea;color:var(--ink);border-radius:22px;width:min(840px,100%);max-height:calc(100svh - 32px);overflow:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.viewer{position:relative;min-height:400px;background:radial-gradient(circle at 50% 38%,#fff 0,#ecdcd3 72%);perspective:900px;display:grid;place-items:center;touch-action:none;cursor:grab}
+.turn{width:200px;aspect-ratio:120/166;position:relative;transform-style:preserve-3d}
+.turn .ly.f{filter:none}
+.shadow{position:absolute;bottom:34px;left:50%;width:170px;height:20px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(60,30,30,.35),transparent);}
+.viewer small{position:absolute;top:14px;left:0;right:0;text-align:center;font-size:13px;opacity:.6}
+.pinfo{padding:30px 28px;display:flex;flex-direction:column;gap:12px}
+.pinfo h2{font:500 40px/1.05 "Cormorant Garamond",serif;margin:0}
+.pinfo .pr{font-size:22px;font-weight:600;white-space:nowrap}
+.pinfo p{margin:0;opacity:.8}
+.sizes{display:flex;flex-wrap:wrap;gap:8px}
+.sizes button{min-width:48px;min-height:44px;border-radius:10px;border:1px solid #cbb8ae;background:#fff;color:var(--ink)}
+.sizes button.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.add{min-height:50px;border:0;border-radius:12px;background:var(--wine);color:#fff;font-size:16px;margin-top:auto}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(36,26,28,.08);color:var(--ink);font-size:22px;z-index:2}
+.drawer,.sheet{color-scheme:light}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:21;width:min(400px,100%);background:#f8f0ea;color:var(--ink);transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid #e5d6cd}
+.drawer h2{font:500 30px "Cormorant Garamond",serif;margin:0}
+.drawer .x{position:static}
+#list{list-style:none;margin:0;padding:8px 20px;flex:1;overflow:auto}
+#list li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #eadfd7}
+#list .th svg{width:56px;height:76px;display:block}
+#list b{display:block;font-weight:500}#list small{font-size:13px;opacity:.65}
+.qty{display:flex;align-items:center;gap:8px;margin-top:4px}
+.qty button{width:32px;height:32px;border-radius:8px;border:1px solid #d6c5bb;background:#fff;color:var(--ink)}
+#list .lp{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{padding:40px 0;text-align:center;opacity:.7}
+.drawer footer{display:block;opacity:1;border-top:1px solid #e5d6cd;padding:16px 20px}
+.tot{display:flex;justify-content:space-between;font-size:18px;margin-bottom:12px}.tot b{white-space:nowrap}
+.order{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;background:var(--wine);color:#fff;text-decoration:none}
+.order[aria-disabled=true]{opacity:.4;pointer-events:none}
+.view{flex:1;display:flex;flex-direction:column;min-height:0}.view[hidden]{display:none}
+.vbody{flex:1;overflow:auto;padding:16px 20px}.vform{flex:1;display:flex;flex-direction:column;min-height:0}
+.back{position:static;margin-right:auto;font-size:26px}.drawer header h2{flex:1;text-align:center}.drawer header .back+h2{text-align:center}
+.demo{margin:0;padding:8px 20px;background:#f1dfd6;font-size:13px}
+.lead{margin:0 0 14px;font-size:15px;opacity:.8}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#efe2da;border-radius:12px;padding:4px;margin-bottom:6px}
+.tabs button{min-height:42px;border:0;border-radius:9px;background:transparent;color:var(--ink);font-size:15px}.tabs .on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.f label,.f legend{display:block;font-size:13px;margin:12px 0 4px;opacity:.75}
+.f input:not([type=radio]),.f select,.f textarea{width:100%;min-height:46px;border:1px solid #d6c5bb;border-radius:10px;padding:10px 12px;font:16px Jost,sans-serif;background:#fff;color:var(--ink)}
+.f textarea{resize:vertical}.f :focus-visible{outline:2px solid var(--wine);outline-offset:1px}
+.f [hidden]{display:none}
+.pay{border:0;padding:0;margin:0;display:grid;gap:8px}.pay label{display:flex;align-items:center;gap:10px;min-height:46px;margin:0;padding:0 12px;border:1px solid #d6c5bb;border-radius:10px;background:#fff;opacity:1;font-size:15px}
+.pay input{accent-color:var(--wine);width:18px;height:18px}
+.rows{margin-top:16px;border-top:1px solid #e5d6cd;padding-top:10px}.rows div{display:flex;justify-content:space-between;padding:4px 0}.rows b{white-space:nowrap;font-variant-numeric:tabular-nums}.rows .big{font-size:18px}
+.hintline{font-size:13px;opacity:.65;margin:6px 0 0}
+.err{color:#b3261e;font-size:14px;min-height:20px;margin:10px 0 0}
+.f .order,.done .order{width:100%;border:0;font:inherit;font-size:16px;margin-top:8px;cursor:pointer}
+.order:disabled{opacity:.45;cursor:default}
+button.order{border:0;width:100%;font:inherit;font-size:16px}
+.link{display:block;margin:10px auto 0;min-height:44px;border:0;background:none;color:var(--wine);text-decoration:underline;font-size:15px}
+.done{text-align:center;padding-top:40px}.done h3{font:500 32px/1.1 "Cormorant Garamond",serif;margin:16px 0 6px}.done .no{font-weight:600;font-size:18px;margin:0 0 10px}.done p{opacity:.85}
+.me{display:flex;flex-direction:column;padding:4px 0 14px;border-bottom:1px solid #e5d6cd}.me b{font-size:18px}.me small{opacity:.65}
+.sub{font:500 24px "Cormorant Garamond",serif;margin:16px 0 8px}
+.oc{border:1px solid #e5d6cd;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}.oc p{margin:6px 0;font-size:14px;opacity:.8}
+.oh{display:flex;justify-content:space-between;align-items:center;gap:8px}.oh small{font-size:13px;opacity:.6}
+.st{font-size:13px;padding:3px 10px;border-radius:999px;background:#eee;white-space:nowrap}
+.st.new{background:#fdf0d5;color:#7a5200}.st.confirmed{background:#e3ecfb;color:#1f4f99}.st.shipping{background:#efe3fb;color:#5b2a8c}.st.delivered{background:#dff3e6;color:#1d6b3a}.st.cancelled{background:#f3e0e0;color:#8a1c1c}
+.ib.in::after{content:"";position:absolute;bottom:9px;right:10px;width:8px;height:8px;border-radius:50%;background:#7fd19b;border:2px solid #2b1f23}
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,30px);background:var(--ink);color:var(--cream);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;z-index:50;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){.nav ul{display:none}.nav{grid-template-columns:auto 1fr}.logo{grid-column:1;text-align:left}.icons{grid-column:2}.ib{width:40px}}
+@media(max-width:600px){#stage{height:350px}.under .hint{display:none}.under{justify-content:center}.bar{grid-template-columns:1fr 1fr}#total{font-size:22px}
+ .sheet{grid-template-columns:1fr}.viewer{min-height:300px}.turn{width:150px}.pinfo{padding:20px}.pinfo h2{font-size:32px}.info .row{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.bokeh{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="shd" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset=".22" stop-color="#000" stop-opacity=".08"/><stop offset=".45" stop-color="#fff" stop-opacity=".16"/><stop offset=".7" stop-color="#000" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".44"/></linearGradient>
+<linearGradient id="sheen" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="shv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".24"/></linearGradient>
+</defs></svg>
+
+<section class="hero">
+ <div class="floor"></div>
+ <div class="bokeh" style="left:8%;top:12%;width:90px;height:90px"></div>
+ <div class="bokeh" style="left:78%;top:6%;width:140px;height:140px;animation-delay:-4s"></div>
+ <div class="bokeh" style="left:60%;top:30%;width:60px;height:60px;animation-delay:-7s"></div>
+ <div class="bokeh" style="left:22%;top:44%;width:70px;height:70px;animation-delay:-2s"></div>
+ <div class="bokeh" style="left:90%;top:48%;width:80px;height:80px;animation-delay:-9s"></div>
+
+ <nav class="nav">
+  <ul><li><a href="#">Ana səhifə</a></li><li><a href="#">Mağaza</a></li><li><a href="#info">Haqqımızda</a></li><li><a href="#info">Əlaqə</a></li></ul>
+  <div class="logo"><b>Libas</b><small>geyim atelyesi</small></div>
+  <div class="icons">
+   <button class="ib" aria-label="Axtarış"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+   <button class="ib" id="userBtn" aria-label="Hesabım"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+   <button class="ib" id="bagBtn" aria-label="Səbət"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><i id="badge">0</i></button>
+  </div>
+ </nav>
+
+ <div class="head">
+  <small>Gündəlik kolleksiya</small>
+  <h1>Növbəti <em>sevimlin.</em></h1>
+  <p>Kolleksiyanı kəşf et — hər dəfə bir parça.</p>
+  <div class="chips" id="chips">
+   <button class="chip on" data-f="all">Hamısı</button><button class="chip" data-f="ust">Üst geyim</button><button class="chip" data-f="koynek">Köynək və top</button><button class="chip" data-f="salvar">Şalvar</button><button class="chip" data-f="etek">Ətək</button>
+  </div>
+ </div>
+
+ <div id="stage" aria-label="İpdən asılmış məhsullar">
+  <div id="rig"><svg id="rope"></svg><div id="items"></div></div>
+ </div>
+
+ <div class="under">
+  <span class="hint">Yana sürüşdür · Baxmaq üçün toxun · Səbətə aşağı sürüklə</span>
+  <div class="arrows"><button id="prev" aria-label="Geri">‹</button><button id="next" aria-label="İrəli">›</button></div>
+ </div>
+
+ <div class="bar" id="bar">
+  <div id="basket">
+   <svg viewBox="0 0 200 110" aria-hidden="true">
+    <path d="M52 44Q100 -6 148 44" fill="none" stroke="#d98d96" stroke-width="5" stroke-linecap="round"/>
+    <path d="M22 44H178L162 104H38Z" fill="rgba(217,141,150,.18)" stroke="#d98d96" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M24 60H176M28 76H172M32 92H168" stroke="#d98d96" stroke-width="2.5"/>
+    <path d="M50 44L58 104M78 44L82 104M100 44V104M122 44L118 104M150 44L142 104" stroke="#d98d96" stroke-width="2.5"/>
+   </svg>
+   <div class="picks" id="picks"></div>
+   <span>Seçdiklərini bura at</span>
+  </div>
+  <div class="sum">
+   <small>Səbətin</small>
+   <div id="total">0 ₼</div>
+   <button class="cartbtn" id="cartBtn"><span>Səbət · <b id="cnt">0</b></span><span>↗</span></button>
+  </div>
+ </div>
+</section>
+
+<section class="info" id="info">
+ <div class="row">
+  <div><h3>Bakı daxili çatdırılma</h3><p>Sifariş 1–2 iş günü ərzində qapına gəlir.</p></div>
+  <div><h3>14 gün qaytarma</h3><p>Ölçü uyğun gəlmədisə, dəyişmək asandır.</p></div>
+  <div><h3>Ölçü məsləhəti</h3><p>WhatsApp-a yaz, ölçünü birlikdə seçək.</p></div>
+ </div>
+ <p class="note">Nümunə məhsullar, qiymətlər və şərtlər demo üçündür.</p>
+</section>
+<footer><b>Libas</b><span>© 2026 Libas geyim atelyesi</span></footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="pName">
+ <div class="sheet">
+  <button class="x" id="mClose" aria-label="Bağla">×</button>
+  <div class="viewer" id="viewer"><small>Fırlatmaq üçün sürüşdür</small><div class="turn" id="turn"></div><div class="shadow"></div></div>
+  <div class="pinfo">
+   <h2 id="pName"></h2>
+   <div class="pr" id="pPrice"></div>
+   <p id="pDesc"></p>
+   <div><small style="font-size:13px;opacity:.65">Ölçü</small><div class="sizes" id="sizes"></div></div>
+   <button class="add" id="addBtn">Səbətə at</button>
+  </div>
+ </div>
+</div>
+
+<div class="drawer-bg" id="dBg"></div>
+<aside class="drawer" id="drawer" aria-label="Səbət və hesab">
+ <header><button class="x back" id="dBack" aria-label="Geri" hidden>‹</button><h2 id="dTitle">Səbətin</h2><button class="x" id="dClose" aria-label="Bağla">×</button></header>
+ <p class="demo" id="demoNote" hidden>Demo rejim: sifarişlər yalnız bu brauzerdə saxlanır.</p>
+
+ <section class="view" id="vCart">
+  <ul id="list"></ul>
+  <footer><div class="tot"><span>Məhsullar</span><b id="dTotal">0 ₼</b></div><button class="order" id="toCheckout">Sifarişi rəsmiləşdir</button></footer>
+ </section>
+
+ <section class="view" id="vAuth" hidden>
+  <div class="vbody">
+   <p class="lead" id="authLead">Hesabına daxil ol və ya qeydiyyatdan keç.</p>
+   <div class="tabs"><button type="button" class="on" data-t="in">Daxil ol</button><button type="button" data-t="up">Qeydiyyat</button></div>
+   <form class="f" id="authForm" novalidate>
+    <div class="up"><label for="aName">Ad və soyad</label><input id="aName" autocomplete="name" maxlength="120"></div>
+    <div class="up"><label for="aPhone">Telefon</label><input id="aPhone" type="tel" autocomplete="tel" placeholder="050 123 45 67" maxlength="30"></div>
+    <label for="aEmail">E-poçt</label><input id="aEmail" type="email" autocomplete="email" required>
+    <label for="aPass">Şifrə</label><input id="aPass" type="password" autocomplete="current-password" minlength="6" required>
+    <p class="err" id="authErr" role="alert"></p>
+    <button class="order" id="authBtn">Daxil ol</button>
+    <button type="button" class="link in" id="forgot">Şifrəni unutmusan?</button>
+   </form>
+  </div>
+ </section>
+
+ <section class="view" id="vReset" hidden>
+  <div class="vbody"><form class="f" id="resetForm" novalidate>
+   <p class="lead">Yeni şifrəni yaz.</p>
+   <label for="rPass">Yeni şifrə</label><input id="rPass" type="password" autocomplete="new-password" minlength="6">
+   <p class="err" id="resetErr" role="alert"></p>
+   <button class="order">Şifrəni yenilə</button>
+  </form></div>
+ </section>
+
+ <section class="view" id="vCheckout" hidden>
+  <form class="f vform" id="coForm" novalidate>
+   <div class="vbody">
+    <label for="cName">Ad və soyad</label><input id="cName" autocomplete="name" maxlength="120" required>
+    <label for="cPhone">Telefon</label><input id="cPhone" type="tel" autocomplete="tel" placeholder="050 123 45 67" maxlength="30" required>
+    <label for="cZone">Şəhər / bölgə</label><select id="cZone"></select>
+    <label for="cAddr">Ünvan</label><textarea id="cAddr" rows="2" autocomplete="street-address" placeholder="Küçə, ev, mənzil, mərtəbə" maxlength="400" required></textarea>
+    <label for="cTime">Çatdırılma vaxtı</label>
+    <select id="cTime"><option>Bu gün, 18:00–21:00</option><option>Sabah, 10:00–14:00</option><option>Sabah, 14:00–18:00</option><option>Sabah, 18:00–21:00</option><option>Zəng edib razılaşaq</option></select>
+    <label for="cNote">Qeyd (istəyə bağlı)</label><input id="cNote" maxlength="500" placeholder="Məs: domofon işləmir">
+    <fieldset class="pay"><legend>Ödəniş</legend>
+     <label><input type="radio" name="pay" value="cash" checked> Qapıda nağd</label>
+     <label><input type="radio" name="pay" value="card_on_delivery"> Qapıda kartla</label>
+    </fieldset>
+    <div class="rows"><div><span>Məhsullar</span><b id="sSub"></b></div><div><span>Çatdırılma</span><b id="sFee"></b></div><div class="big"><span>Cəmi</span><b id="sTot"></b></div></div>
+    <p class="hintline" id="sFree"></p>
+    <p class="err" id="coErr" role="alert"></p>
+   </div>
+   <footer><button class="order" id="coBtn">Sifarişi təsdiqlə</button></footer>
+  </form>
+ </section>
+
+ <section class="view" id="vDone" hidden>
+  <div class="vbody done">
+   <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#8f1f31"/><path d="M22 37l10 10 18-20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <h3>Sifarişin qəbul olundu</h3>
+   <p class="no" id="doneNo"></p>
+   <p>Tezliklə zəng edib sifarişi təsdiqləyəcəyik. Statusu "Sifarişlərim" bölməsində izləyə bilərsən.</p>
+   <button class="order" id="doneOrders">Sifarişlərim</button>
+   <button class="link" id="doneShop">Alış-verişə davam et</button>
+  </div>
+ </section>
+
+ <section class="view" id="vAccount" hidden>
+  <div class="vbody">
+   <div class="me"><b id="meName"></b><small id="meEmail"></small></div>
+   <h3 class="sub">Sifarişlərim</h3>
+   <div id="myOrders"></div>
+  </div>
+  <footer><button class="link" id="logout">Hesabdan çıx</button></footer>
+ </section>
+</aside>
+<div id="toast"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script>
+{
+let P=[
+ {id:1,n:'Çiçək tikməli blazer',img:'img/blazer-cicekli.webp',ar:1.19,hf:1,t:'top',p:149,f:'ust',d:'Krem rəngli, yaxasında mavi çiçək tikmələri, ikitərəfli düymələr.'},
+ {id:2,n:'Mavi çiçəkli ətək',img:'img/etek-mavi.webp',ar:2.871,hf:1.55,t:'skirt',p:89,f:'etek',d:'Uzun, yanından drapeli, kəmərli, çiçək naxışlı ətək.'},
+ {id:3,n:'Mavi köynək',img:'img/koynek-mavi.webp',ar:1.107,hf:1,t:'top',p:55,f:'koynek',d:'İpəkvari parça, geniş manjetli klassik köynək.'},
+ {id:4,n:'Krem plili şalvar',img:'img/salvar-plili.webp',ar:1.974,hf:1.55,t:'pants',p:79,f:'salvar',d:'Yüksək bel, ön büzməli, geniş paça.'},
+ {id:5,n:'Trençkot kombini',img:'img/kombin-trenc.webp',ar:2.585,hf:1.75,t:'top',p:229,f:'ust',d:'Uzun bej pencək, zolaqlı köynək və geniş cins — tam dəst.'},
+ {id:6,n:'Qısa krem blazer',img:'img/blazer-qisa.webp',ar:1.226,hf:.95,t:'top',p:99,f:'ust',d:'Qısa kəsim, düz xətli, gündəlik və ofis üçün.'},
+ {id:7,n:'Qəhvəyi boğazlı top',img:'img/top-qehveyi.webp',ar:1.333,hf:.72,t:'top',p:39,f:'koynek',d:'Qolsuz, yarımboğaz, yumşaq trikotaj.'},
+ {id:8,n:'Krem geniş şalvar',img:'img/salvar-krem.webp',ar:2.351,hf:1.5,t:'pants',p:69,f:'salvar',d:'Düz kəsim, kəmərli, ütü xətli.'}
+];
+const $=s=>document.querySelector(s);
+const byId=id=>P.find(p=>p.id===id);
+const LS='M42 6Q60 16 78 6L100 16Q110 22 112 40L118 140L102 142L94 56L94 154Q60 158 26 154L26 56L18 142L2 140L8 40Q10 22 20 16Z';
+const SH={
+ tee:'M42 6Q60 16 78 6L104 18L116 44L98 52L94 42L94 154Q60 158 26 154L26 42L22 52L4 44L16 18Z',
+ sweater:LS,shirt:LS,hoodie:LS,
+ coat:'M42 6L78 6L100 16Q110 22 112 40L118 146L102 148L96 60L98 158L22 158L24 60L18 148L2 146L8 40Q10 22 20 16Z',
+ dress:'M46 4L52 4Q60 14 68 4L74 4L78 40Q80 52 74 58Q98 112 110 156Q60 164 10 156Q22 112 46 58Q40 52 42 40Z',
+ pants:'M26 6L94 6L100 156L72 156L60 54L48 156L20 156Z'
+};
+const cuffs='<path d="M26 146H94M18 133L2 131M102 133L118 131" stroke="rgba(0,0,0,.2)" stroke-width="4"/>';
+function gsvg(p,sheen){
+ const SR='<rect class="sh" x="-30" y="-10" width="56" height="180" fill="url(#sheen)"/>';
+ if(p.img){const vh=(100*p.ar).toFixed(1),im=`<image href="${p.img}" x="0" y="0" width="100" height="${vh}" preserveAspectRatio="none"/>`,sr=`<rect class="sh" x="-30" y="0" width="50" height="${vh}" fill="url(#sheen)"/>`;
+  return `<svg viewBox="0 0 100 ${vh}" aria-hidden="true">${sheen?`<defs><mask id="mk${p.id}" style="mask-type:alpha">${im}</mask></defs>`:''}${im}${sheen?`<g mask="url(#mk${p.id})">${sr}</g>`:''}</svg>`}
+ const b=SH[p.t];let defs='',det='';
+ const folds='<path d="M44 70Q42 110 46 150M76 70Q79 110 74 150" stroke="rgba(0,0,0,.09)" stroke-width="2" fill="none"/>';
+ if(p.t==='tee')det='<path d="M42 6Q60 18 78 6" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="3"/>'+folds;
+ if(p.t==='sweater'){defs=`<defs><pattern id="st${p.id}" width="10" height="20" patternUnits="userSpaceOnUse"><rect y="11" width="10" height="7" fill="${p.a}"/></pattern></defs>`;det=`<path d="${b}" fill="url(#st${p.id})"/>`+cuffs+'<path d="M42 6Q60 18 78 6" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="4"/>'}
+ if(p.t==='hoodie')det='<path d="M42 6Q60 -5 78 6Q74 26 60 28Q46 26 42 6Z" fill="rgba(0,0,0,.24)"/><path d="M54 24V50M66 24V50" stroke="rgba(255,255,255,.75)" stroke-width="1.6"/><path d="M34 106H86L92 138H28Z" fill="rgba(0,0,0,.07)" stroke="rgba(0,0,0,.16)"/>'+cuffs+folds;
+ if(p.t==='shirt')det=`<path d="M60 22V154" stroke="rgba(0,0,0,.15)"/>${[40,64,88,112,136].map(y=>`<circle cx="62" cy="${y}" r="1.8" fill="rgba(0,0,0,.35)"/>`).join('')}<path d="M42 6L60 22L50 -1Z M78 6L60 22L70 -1Z" fill="${p.c}" stroke="rgba(0,0,0,.22)"/>`+cuffs;
+ if(p.t==='coat')det=`<path d="M42 6L58 64L48 22Z M78 6L62 64L72 22Z" fill="rgba(0,0,0,.24)"/><rect x="24" y="92" width="72" height="8" fill="rgba(0,0,0,.24)"/><path d="M60 64V158" stroke="rgba(0,0,0,.25)"/>${[76,114,134].map(y=>`<circle cx="66" cy="${y}" r="2.4" fill="rgba(0,0,0,.4)"/>`).join('')}`;
+ if(p.t==='dress')det='<path d="M44 58Q60 64 76 58" stroke="rgba(0,0,0,.22)" stroke-width="3" fill="none"/><path d="M50 70Q40 120 32 156M70 70Q80 120 88 156M60 66V158" stroke="rgba(0,0,0,.1)" stroke-width="2" fill="none"/><path d="M48 4V-4M72 4V-4" stroke="'+p.c+'" stroke-width="3"/>';
+ if(p.t==='pants')det='<rect x="26" y="6" width="68" height="10" fill="rgba(0,0,0,.22)"/><path d="M60 16V46M40 30Q38 90 34 154M80 30Q82 90 86 154" stroke="rgba(0,0,0,.15)" fill="none" stroke-width="2"/>';
+ return `<svg viewBox="0 -6 120 166" aria-hidden="true">${defs}<path d="${b}" fill="${p.c}"/>${det}<path d="${b}" fill="url(#shd)"/><path d="${b}" fill="url(#shv)"/>${sheen?`<clipPath id="cp${p.id}"><path d="${b}"/></clipPath><g clip-path="url(#cp${p.id})">${SR}</g>`:''}</svg>`;
+}
+const HANGER='<svg class="hanger" viewBox="0 0 120 34" aria-hidden="true"><path d="M68 28V15Q68 5 76 5Q84 5 84 12" fill="none" stroke="#d2cbc1" stroke-width="2.6" stroke-linecap="round"/><path d="M10 32Q68 12 118 32" fill="none" stroke="#7d5536" stroke-width="6" stroke-linecap="round"/><path d="M10 31Q68 11 118 31" fill="none" stroke="#c08a5c" stroke-width="2.4" stroke-linecap="round"/></svg>';
+function layers(p,n,d){let h='';for(let i=0;i<n;i++){const z=-d+2*d*i/(n-1),last=i===n-1,br=i===0?.82:.3+.3*i/(n-1);
+ h+=`<div class="ly${last?' f':''}" style="--z:${z.toFixed(1)};${last?'':`filter:brightness(${br.toFixed(2)})`}">${gsvg(p,last)}</div>`}return h}
+
+/* ---- stage ---- */
+const stage=$('#stage'),rig=$('#rig'),itemsEl=$('#items'),rope=$('#rope');
+let list=P,W=130,GAP=158,trackW=0,off=0,offT=0,first=true,bodies=[],Y0=20,SAG=48,sagO=0,sagV=0,prevOff=0,T=0;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const tilt={x:0,y:0,tx:0,ty:0};
+const minOff=()=>Math.min(0,stage.clientWidth-trackW);
+const clamp=v=>trackW<=stage.clientWidth?(stage.clientWidth-trackW)/2:Math.max(minOff(),Math.min(0,v));
+function layout(){
+ const sm=innerWidth<600;W=sm?100:128;GAP=sm?136:180;const G0=sm?140:182;
+ const n=list.length,H=stage.clientHeight;SAG=sm?24:40;
+ trackW=n*GAP+GAP*.6;
+ rig.style.width=trackW+'px';rope.style.width=trackW+'px';rope.setAttribute('viewBox',`0 0 ${trackW} ${H}`);
+ rope.innerHTML='<path class="r1"/><path class="r2"/>';
+ const dims=list.map(p=>{if(!p.img)return{w:W,ar:166/120};let w=G0*(p.hf||1)/p.ar;w=Math.min(w,GAP-14);return{w,ar:p.ar}});
+ itemsEl.innerHTML=list.map((p,i)=>{
+  const x=GAP*.8+i*GAP,{w,ar}=dims[i],hw=Math.max(w,sm?70:86);
+  return `<div class="item" tabindex="0" role="button" aria-label="${p.n}, ${p.p} manat" data-id="${p.id}" style="left:${(x-hw*76/120).toFixed(1)}px;width:${hw.toFixed(1)}px"><div class="inner">${HANGER}<div class="tag">${p.p} ₼</div><div class="g" style="width:${w.toFixed(1)}px;margin-left:${((hw-w)/2).toFixed(1)}px;margin-top:${(-hw*34/120*.3).toFixed(1)}px;aspect-ratio:1/${ar}">${layers(p,10,6)}</div></div></div>`;
+ }).join('');
+ bodies=[...itemsEl.children].map((el,i)=>({el,x:GAP*.8+i*GAP,hh:el.offsetWidth*34/120,z:0,vz:0,y:0,vy:0,ph:i*1.7}));
+ drawRope();
+ if(first){offT=off=clamp(-(trackW-stage.clientWidth)/2);first=false}else{offT=clamp(offT);}
+}
+const ropeY=x=>{const t=x/trackW;return Y0+4*(SAG+sagO)*t*(1-t)};
+function drawRope(){const d=`M0 ${Y0}Q${trackW/2} ${Y0+2*(SAG+sagO)} ${trackW} ${Y0}`;rope.querySelectorAll('path').forEach(p=>p.setAttribute('d',d))}
+function physics(){
+ T+=1/60;const vel=off-prevOff;prevOff=off;
+ sagV+=-.06*sagO-.12*sagV+Math.min(Math.abs(vel),40)*.03;sagO+=sagV;drawRope();
+ for(const b of bodies){const hh=b.hh;
+  const zt=calm?0:Math.sin(T*.7+b.ph)*1.4,yt=calm?0:Math.sin(T*.45+b.ph*1.3)*16;
+  b.vz+=(zt-b.z)*.02-b.vz*.07-vel*.012;b.vy+=(yt-b.y)*.014-b.vy*.06-vel*.035;
+  b.z=Math.max(-14,Math.min(14,b.z+b.vz));b.y=Math.max(-60,Math.min(60,b.y+b.vy));
+  b.el.style.top=(ropeY(b.x)-hh*6/34).toFixed(1)+'px';
+  b.el.style.transform=`rotateZ(${b.z.toFixed(2)}deg) rotateY(${b.y.toFixed(2)}deg)`;
+  b.el.style.setProperty('--sx',(55+b.y*1.1).toFixed(1)+'px');
+  b.el.style.setProperty('--cs',Math.max(.35,Math.cos(b.y*Math.PI/180)).toFixed(2));
+  b.el.style.setProperty('--cx',(-b.z*2.2).toFixed(1)+'px');
+ }
+}
+function frame(){
+ off+=(offT-off)*.16;physics();tilt.x+=(tilt.tx-tilt.x)*.08;tilt.y+=(tilt.ty-tilt.y)*.08;
+ rig.style.transformOrigin=`${-off+stage.clientWidth/2}px 30%`;
+ rig.style.transform=`translateX(${off}px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`;
+ if(mOpen){if(!vp){angV+=((spin?.45:0)-angV)*.02;ang+=angV}const t=$('#turn');t.style.transform=`rotateX(-8deg) rotateY(${ang}deg)`;t.style.setProperty('--sx',(55+Math.sin(ang*Math.PI/180)*70).toFixed(1)+'px')}
+ requestAnimationFrame(frame);
+}
+
+/* ---- drag / pan ---- */
+let ptr=null,ghost=null,dragIt=null,over=false;
+const basket=$('#basket'),bar=$('#bar');
+stage.addEventListener('pointerdown',e=>{
+ if(e.button>0)return;
+ ptr={x:e.clientX,y:e.clientY,o:offT,it:e.target.closest('.item'),mode:null};
+ stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove',e=>{
+ const r=stage.getBoundingClientRect();
+ if(!ptr){tilt.ty=((e.clientX-r.left)/r.width-.5)*10;tilt.tx=-((e.clientY-r.top)/r.height-.5)*8;
+  const it=e.target.closest('.item');if(it){const b=bodies.find(b=>b.el===it);if(b){b.vy+=e.movementX*.18;b.vz+=e.movementX*.02}}return}
+ ptr.v=e.clientX-(ptr.lx??e.clientX);ptr.lx=e.clientX;
+ const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;
+ if(!ptr.mode&&Math.hypot(dx,dy)>8){ptr.mode=(ptr.it&&Math.abs(dy)>Math.abs(dx))?'drag':'pan';if(ptr.mode==='drag')startDrag(ptr.it)}
+ if(ptr.mode==='pan')offT=clamp(ptr.o+dx);
+ if(ptr.mode==='drag')moveDrag(e,dx);
+});
+stage.addEventListener('pointerup',()=>{
+ if(!ptr)return;
+ if(!ptr.mode&&ptr.it)openModal(+ptr.it.dataset.id);
+ if(ptr.mode==='drag')endDrag();
+ if(ptr.mode==='pan'&&ptr.v)offT=clamp(offT+ptr.v*14);
+ ptr=null;
+});
+stage.addEventListener('pointercancel',()=>{if(ptr&&ptr.mode==='drag'){over=false;endDrag()}ptr=null});
+stage.addEventListener('pointerleave',()=>{if(!ptr){tilt.tx=0;tilt.ty=0}});
+stage.addEventListener('wheel',e=>{
+ const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;const n=clamp(offT-d);
+ if(Math.abs(n-offT)>.5){e.preventDefault();offT=n}
+},{passive:false});
+stage.addEventListener('keydown',e=>{const it=e.target.closest('.item');if(it&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openModal(+it.dataset.id)}});
+$('#prev').onclick=()=>offT=clamp(offT+GAP*2);
+$('#next').onclick=()=>offT=clamp(offT-GAP*2);
+function startDrag(it){
+ dragIt=it;it.classList.add('lifted');
+ ghost=document.createElement('div');ghost.className='ghost';ghost.innerHTML=gsvg(byId(+it.dataset.id));
+ document.body.append(ghost);bar.classList.add('armed');
+}
+function moveDrag(e,dx){
+ ghost.style.transform=`translate(${e.clientX-46}px,${e.clientY-30}px) rotate(${Math.max(-14,Math.min(14,dx*.06))}deg)`;
+ const b=basket.getBoundingClientRect();
+ over=e.clientX>b.left-24&&e.clientX<b.right+24&&e.clientY>b.top-40&&e.clientY<b.bottom+24;
+ basket.classList.toggle('over',over);
+}
+function endDrag(){
+ const id=+dragIt.dataset.id,g=ghost;
+ if(over){const b=basket.getBoundingClientRect();g.style.transition='transform .35s,opacity .35s';g.style.transform=`translate(${b.left+b.width/2-46}px,${b.top+10}px) scale(.3)`;add(id,byId(id).t==='pants'?'32':'M')}
+ g.classList.add('gone');setTimeout(()=>g.remove(),380);
+ dragIt.classList.remove('lifted');basket.classList.remove('over');bar.classList.remove('armed');
+ dragIt=null;ghost=null;over=false;
+}
+
+/* ---- filter ---- */
+$('#chips').addEventListener('click',e=>{
+ const c=e.target.closest('.chip');if(!c)return;
+ document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));
+ list=c.dataset.f==='all'?P:P.filter(p=>p.f===c.dataset.f);first=true;layout();
+});
+
+/* ---- modal ---- */
+let mOpen=false,spin=true,ang=0,angV=0,cur=null,size='M',rest,vp=null;
+const modal=$('#modal'),viewer=$('#viewer');
+function openModal(id){
+ cur=byId(id);ang=-25;angV=calm?0:6;spin=!calm;
+ const tn=$('#turn'),mw=innerWidth<600?260:330;tn.style.aspectRatio=cur.img?`1/${cur.ar}`:'';tn.style.width=cur.img?Math.min(innerWidth<600?170:220,mw/cur.ar)+'px':'';
+ tn.innerHTML=layers(cur,14,8);
+ const b=bodies.find(b=>+b.el.dataset.id===id);if(b)b.vy+=18;
+ $('#pName').textContent=cur.n;$('#pPrice').textContent=cur.p+' ₼';$('#pDesc').textContent=cur.d;
+ const sz=cur.t==='pants'?['28','30','32','34','36']:['XS','S','M','L','XL'];size=sz[2];
+ $('#sizes').innerHTML=sz.map(s=>`<button class="${s===size?'on':''}" data-s="${s}">${s}</button>`).join('');
+ modal.classList.add('open');mOpen=true;$('#addBtn').focus();
+}
+const closeModal=()=>{modal.classList.remove('open');mOpen=false};
+$('#mClose').onclick=closeModal;
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+$('#sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;size=b.dataset.s;[...$('#sizes').children].forEach(x=>x.classList.toggle('on',x===b))});
+$('#addBtn').onclick=()=>{add(cur.id,size);closeModal()};
+viewer.addEventListener('pointerdown',e=>{vp={x:e.clientX};angV=0;spin=false;clearTimeout(rest);viewer.setPointerCapture(e.pointerId)});
+viewer.addEventListener('pointermove',e=>{if(vp){const d=(e.clientX-vp.x)*.7;vp.x=e.clientX;ang+=d;angV=d}});
+viewer.addEventListener('pointerup',()=>{vp=null;rest=setTimeout(()=>spin=!calm,2500)});
+
+/* ---- cart ---- */
+let cart=[];
+const save=()=>{try{localStorage.setItem('libas-cart',JSON.stringify(cart))}catch(e){}};
+function add(id,s){
+ const f=cart.find(c=>c.id===id&&c.s===s);f?f.q++:cart.push({id,s,q:1});
+ save();render();basket.classList.remove('bump');void basket.offsetWidth;basket.classList.add('bump');
+ toast(`${byId(id).n} səbətə atıldı`);
+}
+function render(){
+ const cnt=cart.reduce((a,c)=>a+c.q,0),tot=cart.reduce((a,c)=>a+c.q*byId(c.id).p,0);
+ $('#total').textContent=$('#dTotal').textContent=tot+' ₼';$('#cnt').textContent=$('#badge').textContent=cnt;
+ $('#picks').innerHTML=cart.slice(-5).map(c=>gsvg(byId(c.id))).join('');
+ $('#list').innerHTML=cart.length?cart.map((c,i)=>{const p=byId(c.id);return `<li><div class="th">${gsvg(p)}</div><div><b>${p.n}</b><small>Ölçü ${c.s}</small><div class="qty"><button data-a="-1" data-i="${i}" aria-label="Azalt">−</button><span>${c.q}</span><button data-a="1" data-i="${i}" aria-label="Artır">+</button></div></div><span class="lp">${p.p*c.q} ₼</span></li>`}).join(''):'<li class="empty" style="display:block">Səbət boşdur. Paltarı ipdən səbətə sürüklə.</li>';
+ $('#toCheckout').disabled=!cart.length;
+}
+$('#list').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const c=cart[+b.dataset.i];c.q+=+b.dataset.a;
+ if(c.q<1)cart.splice(+b.dataset.i,1);save();render();
+});
+/* ---- hesab və sifariş ---- */
+const CFG=window.LIBAS_CONFIG||{};
+const LIVE=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase);
+const sb=LIVE?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
+const DEMO_ZONES=[{code:'baku',name:'Bakı',fee:5,free_from:150},{code:'absheron',name:'Abşeron',fee:7,free_from:200},{code:'sumqayit',name:'Sumqayıt',fee:7,free_from:200},{code:'regions',name:'Rayonlar',fee:10,free_from:null}];
+const ST={new:'Gözləyir',confirmed:'Təsdiqləndi',shipping:'Yoldadır',delivered:'Çatdırıldı',cancelled:'Ləğv edildi'};
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmtD=d=>{const t=new Date(d),p=n=>String(n).padStart(2,'0');return `${p(t.getDate())}.${p(t.getMonth()+1)}.${t.getFullYear()} ${p(t.getHours())}:${p(t.getMinutes())}`};
+const escH=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const azErr=e=>{const m=(e&&e.message)||String(e);
+ if(/Invalid login/i.test(m))return 'E-poçt və ya şifrə yanlışdır.';
+ if(/already registered|already been registered/i.test(m))return 'Bu e-poçt artıq qeydiyyatdadır. Daxil ol.';
+ if(/Email not confirmed/i.test(m))return 'E-poçtunu təsdiqlə: sənə göndərdiyimiz linkə kliklə.';
+ if(/at least 6|Password should/i.test(m))return 'Şifrə ən azı 6 simvol olmalıdır.';
+ if(/rate limit|too many/i.test(m))return 'Çox cəhd oldu. Bir az sonra yenidən yoxla.';
+ if(/Failed to fetch|NetworkError/i.test(m))return 'İnternet bağlantısını yoxla.';
+ return m;};
+const api={
+ async zones(){if(!LIVE)return DEMO_ZONES;const{data,error}=await sb.from('delivery_zones').select('*').order('sort');if(error)throw error;return data},
+ async user(){if(!LIVE)return ls.get('libas-demo-user',null);const{data}=await sb.auth.getSession();return data.session?.user??null},
+ async profile(u){if(!LIVE)return u;const{data}=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();return data||{}},
+ async signUp(d){
+  if(!LIVE){ls.set('libas-demo-user',{id:'demo',email:d.email,full_name:d.name,phone:d.phone});return{ok:true}}
+  const{data,error}=await sb.auth.signUp({email:d.email,password:d.pass,options:{data:{full_name:d.name,phone:d.phone},emailRedirectTo:location.origin+location.pathname}});
+  if(error)throw error;return{ok:!!data.session,confirm:!data.session}},
+ async signIn(email,pass){
+  if(!LIVE){const u=ls.get('libas-demo-user',null)||{id:'demo',email,full_name:'',phone:''};u.email=email;ls.set('libas-demo-user',u);return}
+  const{error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw error},
+ async signOut(){if(!LIVE){localStorage.removeItem('libas-demo-user');return}await sb.auth.signOut()},
+ async reset(email){if(!LIVE)return;const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error},
+ async newPass(p){const{error}=await sb.auth.updateUser({password:p});if(error)throw error},
+ async place(o){
+  if(!LIVE){
+   const z=DEMO_ZONES.find(z=>z.code===o.zone),sub=o.items.reduce((a,i)=>a+byId(i.id).p*i.qty,0),fee=z.free_from!=null&&sub>=z.free_from?0:z.fee;
+   const all=ls.get('libas-demo-orders',[]),no=1001+all.length,u=ls.get('libas-demo-user',{});
+   all.unshift({id:'d'+Date.now(),order_no:no,user_email:u.email,status:'new',customer_name:o.name,phone:o.phone,zone_code:o.zone,zone_name:z.name,address:o.address,delivery_time:o.time,note:o.note,payment_method:o.pay,subtotal:sub,delivery_fee:fee,total:sub+fee,created_at:new Date().toISOString(),order_items:o.items.map(i=>({name:byId(i.id).n,size:i.size,qty:i.qty,price:byId(i.id).p}))});
+   ls.set('libas-demo-orders',all);u.full_name=o.name;u.phone=o.phone;u.zone_code=o.zone;u.address=o.address;ls.set('libas-demo-user',u);
+   return{order_no:no,total:sub+fee}}
+  const{data,error}=await sb.rpc('place_order',{p_items:o.items,p_name:o.name,p_phone:o.phone,p_zone:o.zone,p_address:o.address,p_time:o.time,p_note:o.note,p_payment:o.pay});
+  if(error)throw error;
+  try{await sb.functions.invoke('notify-order',{body:{order_id:data.id}})}catch(e){}
+  return data},
+ async orders(){
+  if(!LIVE){const u=ls.get('libas-demo-user',{});return ls.get('libas-demo-orders',[]).filter(o=>o.user_email===u.email)}
+  const{data,error}=await sb.from('orders').select('id,order_no,status,total,created_at,order_items(name,size,qty)').order('created_at',{ascending:false});
+  if(error)throw error;return data}
+};
+
+/* ---- məhsullar bazadan ---- */
+const clean=v=>String(v??'').replace(/[<>"'`]/g,'');
+async function loadProducts(){
+ if(!LIVE)return;
+ const defs=new Map(P.map(p=>[p.id,p]));P.length=0;
+ const{data,error}=await sb.from('products').select('*').eq('active',true).order('id');
+ if(error){toast('Məhsullar yüklənmədi');return}
+ for(const r of data){const d=defs.get(r.id)||{},img=r.img||d.img;if(!img)continue;
+  P.push({id:r.id,n:clean(r.name),img:clean(img),ar:+(r.img?r.ar:d.ar)||1.3,hf:+(r.img?r.hf:d.hf)||1,t:(r.img?r.kind:d.t)||'top',p:+r.price,f:r.category,d:r.description||d.d||''});}
+}
+
+const drawer=$('#drawer');let view='cart',afterAuth='account',zones=[],me=null,mode='in';
+const TITLES={cart:'Səbətin',auth:'Hesab',reset:'Yeni şifrə',checkout:'Sifariş',done:'Təşəkkürlər',account:'Hesabım'};
+$('#demoNote').hidden=LIVE;
+function show(v){
+ view=v;for(const s of drawer.querySelectorAll('.view'))s.hidden=s.id!=='v'+v[0].toUpperCase()+v.slice(1);
+ $('#dTitle').textContent=TITLES[v];$('#dBack').hidden=!['auth','checkout','account'].includes(v);
+ if(v==='checkout')fillCheckout();if(v==='account')fillAccount();
+}
+const openD=(v='cart')=>{show(v);drawer.classList.add('open');$('#dBg').classList.add('open')};
+const closeD=()=>{drawer.classList.remove('open');$('#dBg').classList.remove('open')};
+$('#cartBtn').onclick=()=>openD('cart');$('#bagBtn').onclick=()=>openD('cart');basket.addEventListener('click',()=>openD('cart'));
+$('#userBtn').onclick=async()=>{afterAuth='account';openD((await api.user())?'account':'auth')};
+$('#dClose').onclick=closeD;$('#dBg').onclick=closeD;$('#dBack').onclick=()=>show('cart');
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeD()}});
+
+$('#toCheckout').onclick=async()=>{
+ if(!cart.length){toast('Səbət boşdur');return}
+ if(await api.user())show('checkout');else{afterAuth='checkout';$('#authLead').textContent='Sifariş vermək üçün hesabına daxil ol və ya qeydiyyatdan keç.';show('auth')}
+};
+
+/* auth */
+function setMode(m){mode=m;drawer.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===m));
+ drawer.querySelectorAll('#authForm .up').forEach(x=>x.hidden=m!=='up');$('#forgot').hidden=m!=='in';
+ $('#authBtn').textContent=m==='up'?'Qeydiyyatdan keç':'Daxil ol';$('#aPass').autocomplete=m==='up'?'new-password':'current-password';$('#authErr').textContent=''}
+drawer.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.t)});
+setMode('in');
+const busy=(b,on,t)=>{b.disabled=on;if(on){b.dataset.t=b.textContent;b.textContent=t||'Gözlə…'}else if(b.dataset.t)b.textContent=b.dataset.t};
+$('#authForm').addEventListener('submit',async e=>{
+ e.preventDefault();const err=$('#authErr'),b=$('#authBtn');err.textContent='';
+ const email=$('#aEmail').value.trim(),pass=$('#aPass').value,name=$('#aName').value.trim(),phone=$('#aPhone').value.trim();
+ if(!/^\S+@\S+\.\S+$/.test(email)){err.textContent='E-poçtu düzgün yaz.';return}
+ if(pass.length<6){err.textContent='Şifrə ən azı 6 simvol olmalıdır.';return}
+ if(mode==='up'&&(!name||!okPhone(phone))){err.textContent='Ad və telefonu düzgün yaz.';return}
+ busy(b,true);
+ try{
+  if(mode==='up'){const r=await api.signUp({email,pass,name,phone});if(r.confirm){err.textContent='';toast('E-poçtuna təsdiq linki göndərdik');$('#authLead').textContent='Təsdiq linki '+email+' ünvanına göndərildi. Linkə klikləyib bura qayıt və daxil ol.';setMode('in');return}}
+  else await api.signIn(email,pass);
+  await refreshUser();toast('Xoş gəldin!');show(afterAuth==='checkout'&&cart.length?'checkout':'account');
+ }catch(x){err.textContent=azErr(x)}finally{busy(b,false)}
+});
+$('#forgot').onclick=async()=>{
+ const email=$('#aEmail').value.trim(),err=$('#authErr');
+ if(!/^\S+@\S+\.\S+$/.test(email)){err.textContent='Əvvəlcə e-poçtunu yaz.';return}
+ try{await api.reset(email);err.textContent='';toast('Şifrə bərpa linki göndərildi')}catch(x){err.textContent=azErr(x)}
+};
+$('#resetForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('#rPass').value,err=$('#resetErr');
+ if(p.length<6){err.textContent='Şifrə ən azı 6 simvol olmalıdır.';return}
+ try{await api.newPass(p);toast('Şifrə yeniləndi');show('account')}catch(x){err.textContent=azErr(x)}});
+$('#logout').onclick=async()=>{await api.signOut();me=null;await refreshUser();toast('Hesabdan çıxdın');show('cart')};
+function okPhone(p){return (p.replace(/\D/g,'').length>=9)}
+
+/* checkout */
+const subTotal=()=>cart.reduce((a,c)=>a+c.q*byId(c.id).p,0);
+function calc(){
+ const z=zones.find(z=>z.code===$('#cZone').value);if(!z)return;
+ const sub=subTotal(),free=z.free_from!=null&&sub>=+z.free_from,fee=free?0:+z.fee;
+ $('#sSub').textContent=sub+' ₼';$('#sFee').textContent=fee?fee+' ₼':'Pulsuz';$('#sTot').textContent=(sub+fee)+' ₼';
+ $('#sFree').textContent=!free&&z.free_from!=null?`${z.free_from} ₼-dan yuxarı sifarişdə çatdırılma pulsuzdur.`:'';
+}
+async function fillCheckout(){
+ $('#coErr').textContent='';
+ try{if(!zones.length)zones=await api.zones()}catch(x){$('#coErr').textContent=azErr(x);return}
+ $('#cZone').innerHTML=zones.map(z=>`<option value="${escH(z.code)}">${escH(z.name)} — ${+z.fee} ₼</option>`).join('');
+ const u=await api.user();const p=u?await api.profile(u):{};
+ if(!$('#cName').value)$('#cName').value=p.full_name||'';if(!$('#cPhone').value)$('#cPhone').value=p.phone||'';
+ if(p.zone_code&&zones.some(z=>z.code===p.zone_code))$('#cZone').value=p.zone_code;if(!$('#cAddr').value)$('#cAddr').value=p.address||'';
+ calc();
+}
+$('#cZone').onchange=calc;
+$('#coForm').addEventListener('submit',async e=>{
+ e.preventDefault();const err=$('#coErr'),b=$('#coBtn');err.textContent='';
+ const o={name:$('#cName').value.trim(),phone:$('#cPhone').value.trim(),zone:$('#cZone').value,address:$('#cAddr').value.trim(),time:$('#cTime').value,note:$('#cNote').value.trim(),pay:drawer.querySelector('input[name=pay]:checked').value,items:cart.map(c=>({id:c.id,qty:c.q,size:c.s}))};
+ if(!o.name){err.textContent='Adını yaz.';$('#cName').focus();return}
+ if(!okPhone(o.phone)){err.textContent='Telefon nömrəsini düzgün yaz.';$('#cPhone').focus();return}
+ if(o.address.length<5){err.textContent='Ünvanı tam yaz.';$('#cAddr').focus();return}
+ if(!o.items.length){err.textContent='Səbət boşdur.';return}
+ busy(b,true,'Göndərilir…');
+ try{const r=await api.place(o);cart=[];save();render();$('#cNote').value='';
+  $('#doneNo').textContent=`Sifariş №${r.order_no} · ${+r.total} ₼`;show('done')}
+ catch(x){err.textContent=azErr(x)}finally{busy(b,false)}
+});
+$('#doneOrders').onclick=()=>show('account');$('#doneShop').onclick=closeD;
+
+/* account */
+async function fillAccount(){
+ const u=await api.user();if(!u){show('auth');return}const p=await api.profile(u);
+ $('#meName').textContent=p.full_name||'Müştəri';$('#meEmail').textContent=u.email||'';
+ const box=$('#myOrders');box.innerHTML='<p class="hintline">Yüklənir…</p>';
+ try{const list=await api.orders();
+  box.innerHTML=list.length?list.map(o=>`<article class="oc"><div class="oh"><b>№${o.order_no}</b><span class="st ${o.status}">${ST[o.status]||o.status}</span></div><p>${(o.order_items||[]).map(i=>`${escH(i.name)} (${escH(i.size)}) × ${i.qty}`).join(', ')}</p><div class="oh"><small>${fmtD(o.created_at)}</small><b>${+o.total} ₼</b></div></article>`).join(''):'<p class="hintline">Hələ sifarişin yoxdur.</p>';
+ }catch(x){box.innerHTML=`<p class="err">${escH(azErr(x))}</p>`}
+}
+async function refreshUser(){me=await api.user();$('#userBtn').classList.toggle('in',!!me)}
+if(LIVE)sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')openD('reset');refreshUser()});
+refreshUser();
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
+
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(layout,120)});
+(async()=>{
+ try{await loadProducts()}catch(e){toast('Məhsullar yüklənmədi')}
+ try{cart=JSON.parse(localStorage.getItem('libas-cart')||'[]').filter(c=>byId(c.id))}catch(e){cart=[]}
+ layout();render();requestAnimationFrame(frame);
+})();
+}
+</script>
+</body>
+</html>

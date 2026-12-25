@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Libas — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm back-office ledger for one shop owner
+   IDEA: the order book behind the counter
+   PICTURE: today's numbers on top, then order cards with one-tap status
+   COLOUR and TYPE: warm paper, ink, wine accent; Jost with a Cormorant logo
+   LAYOUT: sticky bar, stats row, filters, card grid that stacks on phones */
+:root{color-scheme:light;--bg:#f6f0ea;--card:#fff;--ink:#241a1c;--mut:#7a6a66;--line:#e6d8cf;--wine:#8f1f31}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:#f4ece2;display:flex;align-items:center;gap:12px;padding:10px max(4vw,16px)}
+.top b{font:italic 500 28px "Cormorant Garamond",serif;margin-right:auto}.top b small{font:400 14px Jost;opacity:.7;margin-left:6px}
+.top button{min-height:40px;border:1px solid rgba(244,236,226,.35);background:transparent;border-radius:999px;padding:0 14px;color:#f4ece2;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 60px}
+.demo{background:#f1dfd6;border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat small{display:block;font-size:13px;color:var(--mut)}.stat strong{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.chip{min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;cursor:pointer;font-size:14px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}.chip i{font-style:normal;opacity:.6;margin-left:4px}
+.search{margin-left:auto;min-height:42px;min-width:220px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.o{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.o.new{border-color:#e9c46a;box-shadow:0 0 0 3px #fdf0d5}
+.oh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.oh h3{margin:0;font-size:20px}.oh small{color:var(--mut);font-size:13px}
+select.st{min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font-size:14px;font-weight:500}
+.st-new{background:#fdf0d5}.st-confirmed{background:#e3ecfb}.st-shipping{background:#efe3fb}.st-delivered{background:#dff3e6}.st-cancelled{background:#f3e0e0}
+.who b{display:block}.who a{color:var(--wine);text-decoration:none;font-weight:500}.who .wa{margin-left:10px;font-size:14px}
+.addr{font-size:15px}.addr small,.meta{color:var(--mut);font-size:14px}
+ul.it{list-style:none;margin:0;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:15px}
+ul.it li{display:flex;justify-content:space-between;gap:8px;padding:2px 0}ul.it span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tot{display:flex;justify-content:space-between;align-items:baseline}.tot strong{font-size:20px;white-space:nowrap}
+.note{background:#faf3ee;border-radius:8px;padding:6px 10px;font-size:14px}
+textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px;resize:vertical;background:#fffdfb}
+.empty{padding:50px 0;text-align:center;color:var(--mut)}
+.login{max-width:380px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px}
+.login h1{font:italic 500 36px "Cormorant Garamond",serif;margin:0 0 4px}
+.login label{display:block;font-size:13px;color:var(--mut);margin:14px 0 4px}
+.login input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px}
+.login button{width:100%;min-height:48px;margin-top:18px;border:0;border-radius:12px;background:var(--wine);color:#fff;font-size:16px;cursor:pointer}
+.err{color:#b3261e;font-size:14px;min-height:20px;margin:8px 0 0}
+:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}.search{margin-left:0;width:100%}.grid{grid-template-columns:1fr}.top b small{display:none}}
+.nav{display:flex;gap:8px;margin-bottom:16px}
+.pf{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pf h3{grid-column:1/-1;margin:0}.pf label{display:block;font-size:13px;color:var(--mut)}.pf .w{grid-column:1/-1}
+.pf input,.pf select,.pf textarea{display:block;width:100%;min-height:46px;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff;font-size:16px;color:var(--ink)}
+.pf img{max-height:180px;max-width:100%;background:#eee4dd;border-radius:10px;justify-self:start}
+.btn{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 16px;cursor:pointer}
+.btn.main{background:var(--wine);border-color:var(--wine);color:#fff}.btn:disabled{opacity:.5}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.pc img{height:170px;width:100%;object-fit:contain}.pc.off img{opacity:.35}.pc .acts{display:flex;gap:6px;flex-wrap:wrap}.pc .btn{flex:1;padding:0 8px}
+@media(max-width:600px){.pf{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top" id="top" hidden><b>Libas<small>admin</small></b><button id="reload">Yenilə</button><button id="logout">Çıxış</button></header>
+
+<form class="login" id="login" hidden novalidate>
+ <h1>Libas</h1><p style="margin:0;color:var(--mut)">Admin girişi</p>
+ <label for="em">E-poçt</label><input id="em" type="email" autocomplete="email">
+ <label for="pw">Şifrə</label><input id="pw" type="password" autocomplete="current-password">
+ <p class="err" id="lerr" role="alert"></p>
+ <button>Daxil ol</button>
+</form>
+
+<main class="wrap" id="app" hidden>
+ <p class="demo" id="demoNote" hidden>Demo rejim: mağaza səhifəsində verilən test sifarişləri göstərilir (bu brauzerdən).</p>
+ <nav class="nav"><button class="chip on" data-v="orders">Sifarişlər</button><button class="chip" data-v="products">Məhsullar</button></nav>
+ <div id="vOrders">
+ <section class="stats">
+  <div class="stat"><small>Gözləyən sifariş</small><strong id="sNew">0</strong></div>
+  <div class="stat"><small>Bu gün sifariş</small><strong id="sToday">0</strong></div>
+  <div class="stat"><small>Bu gün məbləğ</small><strong id="sSum">0 ₼</strong></div>
+ </section>
+ <div class="bar" id="chips"></div>
+ <div class="grid" id="grid"></div>
+ </div>
+ <div id="vProducts" hidden>
+  <p class="demo" id="pDemo" hidden>Demo rejimdə məhsul dəyişmək olmur. Supabase açarlarını config.js-ə yaz.</p>
+  <button class="btn main" id="pNew" style="margin-bottom:14px">+ Yeni məhsul</button>
+  <form class="pf" id="pf" hidden novalidate>
+   <h3 id="pfTitle"></h3>
+   <label class="w">Şəkil (fonu silinmiş PNG və ya WEBP)<input id="fImg" type="file" accept="image/png,image/webp"></label>
+   <img id="fPrev" alt="" class="w" hidden>
+   <label>Ad<input id="fName" maxlength="80"></label>
+   <label>Qiymət (₼)<input id="fPrice" type="number" min="0" step="0.01" inputmode="decimal"></label>
+   <label>Kateqoriya<select id="fCat"><option value="ust">Üst geyim</option><option value="koynek">Köynək və top</option><option value="salvar">Şalvar</option><option value="etek">Ətək</option></select></label>
+   <label>İpdə uzunluğu<select id="fHf"><option value="0.75">Qısa (top)</option><option value="1">Orta (köynək, blazer)</option><option value="1.55">Uzun (şalvar, ətək, don)</option><option value="1.75">Çox uzun (dəst, palto)</option></select></label>
+   <label class="w">Təsvir<textarea id="fDesc" rows="2" maxlength="300"></textarea></label>
+   <p class="err w" id="pErr" role="alert"></p>
+   <button class="btn main" id="fSave">Yadda saxla</button><button class="btn" type="button" id="fCancel">Ləğv et</button>
+  </form>
+  <div class="pgrid" id="pgrid"></div>
+ </div>
+</main>
+<div id="toast"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const CFG=window.LIBAS_CONFIG||{};
+const LIVE=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase);
+const sb=LIVE?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
+const ST={new:'Gözləyir',confirmed:'Təsdiqləndi',shipping:'Yoldadır',delivered:'Çatdırıldı',cancelled:'Ləğv edildi'};
+const PAY={cash:'Qapıda nağd',card_on_delivery:'Qapıda kartla'};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const fmt=d=>{const t=new Date(d);return `${p2(t.getDate())}.${p2(t.getMonth()+1)} ${p2(t.getHours())}:${p2(t.getMinutes())}`};
+const wa=ph=>{let d=String(ph).replace(/\D/g,'');if(d.startsWith('0'))d=d.slice(1);if(d.length===9)d='994'+d;return d};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)};
+let orders=[],filter='new',q='';
+
+const api={
+ async load(){
+  if(!LIVE)return JSON.parse(localStorage.getItem('libas-demo-orders')||'[]');
+  const{data,error}=await sb.from('orders').select('*,order_items(name,size,qty,price),delivery_zones(name)').order('created_at',{ascending:false}).limit(500);
+  if(error)throw error;return data},
+ async update(id,patch){
+  if(!LIVE){const all=JSON.parse(localStorage.getItem('libas-demo-orders')||'[]');const o=all.find(o=>o.id===id);Object.assign(o,patch);localStorage.setItem('libas-demo-orders',JSON.stringify(all));return}
+  const{error}=await sb.from('orders').update(patch).eq('id',id);if(error)throw error}
+};
+
+function render(){
+ const today=new Date().toDateString(),td=orders.filter(o=>new Date(o.created_at).toDateString()===today&&o.status!=='cancelled');
+ $('#sNew').textContent=orders.filter(o=>o.status==='new').length;$('#sToday').textContent=td.length;
+ $('#sSum').textContent=td.reduce((a,o)=>a+ +o.total,0)+' ₼';
+ const cnt=k=>k==='all'?orders.length:orders.filter(o=>o.status===k).length;
+ $('#chips').innerHTML=['new','confirmed','shipping','delivered','cancelled','all'].map(k=>`<button class="chip ${filter===k?'on':''}" data-f="${k}">${k==='all'?'Hamısı':ST[k]}<i>${cnt(k)}</i></button>`).join('')+`<input class="search" id="q" type="search" placeholder="№, ad və ya telefon" value="${esc(q)}">`;
+ const s=q.toLowerCase().replace(/\s/g,'');
+ const list=orders.filter(o=>(filter==='all'||o.status===filter)&&(!s||String(o.order_no).includes(s)||o.customer_name.toLowerCase().replace(/\s/g,'').includes(s)||String(o.phone).replace(/\D/g,'').includes(s.replace(/\D/g,'')||'§')));
+ $('#grid').innerHTML=list.length?list.map(o=>`<article class="o ${o.status}" data-id="${esc(o.id)}">
+  <div class="oh"><div><h3>№${o.order_no}</h3><small>${fmt(o.created_at)}</small></div>
+   <select class="st st-${o.status}" aria-label="Status">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===o.status?'selected':''}>${v}</option>`).join('')}</select></div>
+  <div class="who"><b>${esc(o.customer_name)}</b><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><a class="wa" href="https://wa.me/${wa(o.phone)}" target="_blank" rel="noopener">WhatsApp</a></div>
+  <div class="addr">${esc(o.delivery_zones?.name||o.zone_name||o.zone_code)}, ${esc(o.address)}${o.delivery_time?`<br><small>🕒 ${esc(o.delivery_time)}</small>`:''}</div>
+  ${o.note?`<div class="note">${esc(o.note)}</div>`:''}
+  <ul class="it">${(o.order_items||[]).map(i=>`<li><span>${esc(i.name)} · ${esc(i.size)} × ${i.qty}</span><span>${i.price*i.qty} ₼</span></li>`).join('')}</ul>
+  <div class="tot"><span class="meta">${PAY[o.payment_method]||''} · çatdırılma ${+o.delivery_fee?+o.delivery_fee+' ₼':'pulsuz'}</span><strong>${+o.total} ₼</strong></div>
+  <textarea class="an" placeholder="Daxili qeyd (müştəri görmür)">${esc(o.admin_note||'')}</textarea>
+ </article>`).join(''):'<p class="empty">Bu bölmədə sifariş yoxdur.</p>';
+}
+async function reload(){try{orders=await api.load();render()}catch(e){toast('Yüklənmədi: '+e.message)}}
+
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){filter=b.dataset.f;render()}});
+$('#chips').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const pos=e.target.selectionStart;render();const i=$('#q');i.focus();i.setSelectionRange(pos,pos)}});
+$('#grid').addEventListener('change',async e=>{
+ const card=e.target.closest('.o');if(!card)return;const id=card.dataset.id,o=orders.find(o=>String(o.id)===id);
+ if(e.target.matches('select.st')){const v=e.target.value,old=o.status;o.status=v;render();
+  try{await api.update(id,{status:v});toast(`№${o.order_no}: ${ST[v]}`)}catch(x){o.status=old;render();toast('Saxlanmadı: '+x.message)}}
+ if(e.target.matches('textarea.an')){try{await api.update(id,{admin_note:e.target.value});o.admin_note=e.target.value;toast('Qeyd saxlandı')}catch(x){toast('Saxlanmadı: '+x.message)}}
+});
+$('#reload').onclick=()=>{reload();if(LIVE&&!$('#vProducts').hidden)loadProds()};
+
+function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.15,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.5);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.5)}catch(e){}}
+
+/* ---- məhsullar ---- */
+let prods=[],edit=null,pic=null;
+const path=u=>{const m=String(u||'').match(/\/object\/public\/products\/(.+)$/);return m?m[1]:null};
+async function loadProds(){
+ const{data,error}=await sb.from('products').select('*').order('id');
+ if(error){toast('Yüklənmədi: '+error.message);return}
+ prods=data;
+ $('#pgrid').innerHTML=prods.map(p=>`<article class="pc ${p.active?'':'off'}" data-id="${p.id}">${p.img?`<img src="${esc(p.img)}" alt="">`:''}<b>${esc(p.name)}</b><span>${+p.price} ₼ ${p.active?'':'· gizlədilib'}</span><div class="acts"><button class="btn" data-a="edit">Dəyiş</button><button class="btn" data-a="toggle">${p.active?'Gizlət':'Göstər'}</button><button class="btn" data-a="del">Sil</button></div></article>`).join('')||'<p class="empty">Məhsul yoxdur.</p>';
+}
+function openForm(p){
+ edit=p;pic=null;$('#pf').reset();$('#pf').hidden=false;$('#pErr').textContent='';
+ $('#pfTitle').textContent=p?'Məhsulu dəyiş':'Yeni məhsul';
+ $('#fName').value=p?.name||'';$('#fPrice').value=p?+p.price:'';$('#fCat').value=p?.category||'ust';$('#fDesc').value=p?.description||'';
+ const hf=p?+p.hf:1,opts=[...$('#fHf').options];$('#fHf').value=opts.reduce((b,o)=>Math.abs(o.value-hf)<Math.abs(b.value-hf)?o:b).value;
+ $('#fPrev').hidden=!p?.img;if(p?.img)$('#fPrev').src=p.img;
+ $('#pf').scrollIntoView({behavior:'smooth'});
+}
+/* kənardakı şəffaf boşluğu kəsir və şəkli kiçildir */
+async function prepare(file){
+ const url=URL.createObjectURL(file),im=new Image();im.src=url;await im.decode();URL.revokeObjectURL(url);
+ const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');
+ c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+ const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);
+ const d=x.getImageData(0,0,c.width,c.height).data;let l=c.width,t=c.height,r=-1,b=-1,clear=0;
+ for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++){if(d[(j*c.width+i)*4+3]>16){if(i<l)l=i;if(i>r)r=i;if(j<t)t=j;if(j>b)b=j}else clear++}
+ if(r<0)throw new Error('Şəkil boşdur.');
+ const w=r-l+1,h=b-t+1,z=Math.min(1,500/w),o=document.createElement('canvas');
+ o.width=Math.max(1,Math.round(w*z));o.height=Math.max(1,Math.round(h*z));
+ o.getContext('2d').drawImage(c,l,t,w,h,0,0,o.width,o.height);
+ const blob=await new Promise(res=>o.toBlob(res,'image/webp',.9));
+ return{blob,ar:+(o.height/o.width).toFixed(3),opaque:clear<c.width*c.height*.02};
+}
+$('#fImg').addEventListener('change',async e=>{
+ const f=e.target.files[0];$('#pErr').textContent='';pic=null;if(!f)return;
+ try{pic=await prepare(f);$('#fPrev').src=URL.createObjectURL(pic.blob);$('#fPrev').hidden=false;
+  if(pic.opaque)$('#pErr').textContent='Diqqət: şəklin fonu silinməyib, ipdə dördbucaqlı kimi görünəcək.'}
+ catch(x){$('#pErr').textContent='Şəkil açılmadı. PNG və ya WEBP seç.'}
+});
+$('#pf').addEventListener('submit',async e=>{
+ e.preventDefault();const err=$('#pErr'),btn=$('#fSave');
+ const name=$('#fName').value.trim(),price=$('#fPrice').value,cat=$('#fCat').value;
+ if(!name){err.textContent='Adı yaz.';return}
+ if(price===''||!(+price>=0)){err.textContent='Qiyməti yaz.';return}
+ if(!edit&&!pic){err.textContent='Şəkil seç.';return}
+ btn.disabled=true;
+ try{
+  const row={name,price:+price,category:cat,description:$('#fDesc').value.trim(),hf:+$('#fHf').value,kind:cat==='salvar'?'pants':cat==='etek'?'skirt':'top'};
+  if(pic){const ext=pic.blob.type==='image/png'?'png':'webp',file=`${Date.now()}.${ext}`;
+   const up=await sb.storage.from('products').upload(file,pic.blob,{contentType:pic.blob.type});if(up.error)throw up.error;
+   row.img=sb.storage.from('products').getPublicUrl(file).data.publicUrl;row.ar=pic.ar}
+  const q=edit?sb.from('products').update(row).eq('id',edit.id):sb.from('products').insert({...row,id:prods.reduce((m,p)=>Math.max(m,p.id),0)+1});
+  const{data,error}=await q.select();if(error)throw error;if(!data.length)throw new Error('İcazə yoxdur.');
+  if(pic&&path(edit?.img))await sb.storage.from('products').remove([path(edit.img)]);
+  $('#pf').hidden=true;toast('Yadda saxlandı');await loadProds();
+ }catch(x){err.textContent='Saxlanmadı: '+x.message}finally{btn.disabled=false}
+});
+$('#pgrid').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;const p=prods.find(p=>p.id===+b.closest('.pc').dataset.id),a=b.dataset.a;
+ if(a==='edit'){openForm(p);return}
+ if(a==='del'&&!confirm(`"${p.name}" silinsin?`))return;
+ const t=sb.from('products');
+ const{error}=a==='del'?await t.delete().eq('id',p.id):await t.update({active:!p.active}).eq('id',p.id);
+ if(error)toast(error.code==='23503'?'Bu məhsuldan sifariş var. Silmək əvəzinə gizlət.':'Alınmadı: '+error.message);
+ else if(a==='del'&&path(p.img))await sb.storage.from('products').remove([path(p.img)]);
+ loadProds();
+});
+$('#pNew').onclick=()=>openForm(null);$('#fCancel').onclick=()=>$('#pf').hidden=true;
+document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const prod=b.dataset.v==='products';
+ document.querySelectorAll('.nav .chip').forEach(x=>x.classList.toggle('on',x===b));$('#vOrders').hidden=prod;$('#vProducts').hidden=!prod;
+ if(prod){if(LIVE)loadProds();else{$('#pDemo').hidden=false;$('#pNew').hidden=true}}});
+
+async function enter(){
+ $('#login').hidden=true;$('#top').hidden=false;$('#app').hidden=false;$('#demoNote').hidden=LIVE;
+ await reload();
+ if(LIVE)sb.channel('orders').on('postgres_changes',{event:'*',schema:'public',table:'orders'},p=>{if(p.eventType==='INSERT'){beep();toast('Yeni sifariş gəldi!')}reload()}).subscribe();
+ else addEventListener('storage',e=>{if(e.key==='libas-demo-orders')reload()});
+}
+async function checkAdmin(){const{data,error}=await sb.rpc('is_admin');return !error&&data===true}
+
+$('#login').addEventListener('submit',async e=>{
+ e.preventDefault();const err=$('#lerr');err.textContent='';
+ const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
+ if(error){err.textContent=/Invalid login/i.test(error.message)?'E-poçt və ya şifrə yanlışdır.':error.message;return}
+ if(!(await checkAdmin())){await sb.auth.signOut();err.textContent='Bu hesabın admin icazəsi yoxdur.';return}
+ enter();
+});
+$('#logout').onclick=async()=>{if(LIVE)await sb.auth.signOut();location.reload()};
+
+(async()=>{
+ if(!LIVE){$('#logout').hidden=true;enter();return}
+ const{data}=await sb.auth.getSession();
+ if(data.session&&await checkAdmin())enter();else $('#login').hidden=false;
+})();
+}
+</script>
+</body>
+</html>
